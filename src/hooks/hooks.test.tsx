@@ -1,0 +1,6 @@
+import {renderHook} from '@testing-library/react';import {Provider} from 'react-redux';import {makeStore} from '../test/testUtils';import {useLeaveBalance} from './useLeaveBalance';import {usePermissions} from './usePermissions';
+const wrapper=({children}:{children:React.ReactNode})=><Provider store={makeStore()}>{children}</Provider>;
+test('leave hook returns remaining after pending usage',()=>{const {result}=renderHook(()=>useLeaveBalance(),{wrapper});expect(result.current.balances.casual).toBe(6);expect(result.current.allocated.casual).toBe(8);});
+test('leave hook sums total remaining',()=>{const {result}=renderHook(()=>useLeaveBalance(),{wrapper});expect(result.current.totalLeaves).toBe(24);});
+test('employee permission allows application',()=>{const {result}=renderHook(()=>usePermissions(),{wrapper});expect(result.current.canApplyLeave).toBe(true);expect(result.current.canApproveLeave).toBe(false);});
+test('manager permission flags after role change',()=>{const store=makeStore();store.dispatch({type:'auth/setRole',payload:'MANAGER'});const custom=({children}:{children:React.ReactNode})=><Provider store={store}>{children}</Provider>;const {result}=renderHook(()=>usePermissions(),{wrapper:custom});expect(result.current.canApproveLeave).toBe(true);expect(result.current.canCancelLeave).toBe(false);});

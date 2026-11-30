@@ -1,0 +1,10 @@
+import reducer,{fetchLeaves,fetchLeavesSuccess,fetchLeavesFailure,submitLeaveSuccess,updateStatus,cancelLeave} from './leaveSlice';
+const sample={id:'x',employeeId:'emp-1',employeeName:'Swathi',leaveType:'Casual Leave' as const,startDate:'2026-12-01',endDate:'2026-12-01',reason:'Test',status:'PENDING' as const};
+test('fetch action marks loading',()=>expect(reducer(undefined,fetchLeaves()).loading).toBe(true));
+test('fetch success stores requests and clears loading',()=>{const s=reducer(undefined,fetchLeavesSuccess([sample]));expect(s.requests).toEqual([sample]);expect(s.loading).toBe(false);});
+test('fetch failure stores error',()=>{const s=reducer(undefined,fetchLeavesFailure('Oops'));expect(s.error).toBe('Oops');expect(s.loading).toBe(false);});
+test('submit success prepends request',()=>expect(reducer(undefined,submitLeaveSuccess(sample)).requests[0]).toEqual(sample));
+test('status update approves request',()=>expect(reducer(undefined,updateStatus({id:'L-1001',status:'APPROVED'})).requests[0].status).toBe('APPROVED'));
+test('cancel only pending request',()=>expect(reducer(undefined,cancelLeave('L-1001')).requests[0].status).toBe('CANCELLED'));
+test('cancel does not change rejected request',()=>{const s=reducer(undefined,updateStatus({id:'L-1001',status:'REJECTED'}));expect(reducer(s,cancelLeave('L-1001')).requests[0].status).toBe('REJECTED');});
+test('reject stores manager note',()=>{const s=reducer(undefined,updateStatus({id:'L-1001',status:'REJECTED',managerNote:'Team coverage'}));expect(s.requests[0].managerNote).toBe('Team coverage');});
